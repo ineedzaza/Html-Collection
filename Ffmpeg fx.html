@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FFmpeg Effects Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { color: #333; }
+    select, button { padding: 5px; margin: 5px 0; }
+    #output { margin-top: 20px; white-space: pre-wrap; background: #f5f5f5; padding: 10px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <h1>FFmpeg Effects Demo</h1>
+  <label for="effect">Choose an effect:</label>
+  <select id="effect">
+    <!-- 60 example FFmpeg effects -->
+    <option value="hue=s=0">Grayscale</option>
+    <option value="negate">Invert Colors</option>
+    <option value="vignette">Vignette</option>
+    <option value="eq=contrast=1.5:brightness=0.05">Contrast + Brightness</option>
+    <option value="curves=preset=lighter">Curves Lighter</option>
+    <option value="unsharp=5:5:1.0:5:5:0.0">Sharpen</option>
+    <option value="boxblur=10:1">Blur</option>
+    <option value="hue=h=45:s=1">Hue Shift</option>
+    <option value="flip">Flip Vertically</option>
+    <option value="hflip">Flip Horizontally</option>
+    <option value="rotate=PI/4">Rotate 45°</option>
+    <option value="fps=fps=10">Reduce FPS</option>
+    <option value="scale=640:360">Resize 640x360</option>
+    <option value="crop=640:360:0:0">Crop 640x360</option>
+    <option value="drawtext=text='Hello':x=50:y=50:fontsize=24:fontcolor=white">Draw Text</option>
+    <option value="fade=t=in:st=0:d=2">Fade In</option>
+    <option value="fade=t=out:st=2:d=2">Fade Out</option>
+    <option value="eq=brightness=0.1">Brightness +</option>
+    <option value="eq=brightness=-0.1">Brightness -</option>
+    <option value="eq=contrast=1.5">Contrast +</option>
+    <option value="eq=contrast=0.5">Contrast -</option>
+    <option value="hue=s=2">Saturation +</option>
+    <option value="hue=s=0.5">Saturation -</option>
+    <option value="lutrgb=r=negval:g=negval:b=negval">Invert RGB</option>
+    <option value="eq=gamma=1.5">Gamma +</option>
+    <option value="eq=gamma=0.7">Gamma -</option>
+    <option value="edgedetect=low=0.1:high=0.4">Edge Detect</option>
+    <option value="curves=all='0/0 0.5/0.8 1/1'">Custom Curves</option>
+    <option value="colorlevels=rimin=0:gimin=0:bimin=0">Color Levels</option>
+    <option value="blend=all_mode='addition':all_opacity=0.5">Blend Add</option>
+    <option value="blend=all_mode='multiply':all_opacity=0.5">Blend Multiply</option>
+    <option value="tblend=all_mode=average">Temporal Blend</option>
+    <option value="frei0r=filter_name=oldfilm">Old Film</option>
+    <option value="frei0r=filter_name=vignette">Vignette (frei0r)</option>
+    <option value="frei0r=filter_name=blur">Blur (frei0r)</option>
+    <option value="frei0r=filter_name=sharpen">Sharpen (frei0r)</option>
+    <option value="frei0r=filter_name=edge">Edge (frei0r)</option>
+    <option value="frei0r=filter_name=glow">Glow (frei0r)</option>
+    <option value="frei0r=filter_name=negative">Negative (frei0r)</option>
+    <option value="frei0r=filter_name=contrast">Contrast (frei0r)</option>
+    <option value="frei0r=filter_name=brightness">Brightness (frei0r)</option>
+    <option value="frei0r=filter_name=hue">Hue (frei0r)</option>
+    <option value="frei0r=filter_name=saturation">Saturation (frei0r)</option>
+    <option value="frei0r=filter_name=rotate">Rotate (frei0r)</option>
+    <option value="frei0r=filter_name=flip">Flip (frei0r)</option>
+    <option value="frei0r=filter_name=mirror">Mirror (frei0r)</option>
+    <option value="frei0r=filter_name=zoompan">Zoom & Pan</option>
+    <option value="frei0r=filter_name=fade">Fade (frei0r)</option>
+    <option value="frei0r=filter_name=posterize">Posterize</option>
+    <option value="frei0r=filter_name=solarize">Solarize</option>
+    <option value="frei0r=filter_name=glitch">Glitch</option>
+    <option value="frei0r=filter_name=tv">TV Effect</option>
+    <option value="frei0r=filter_name=vhs">VHS Effect</option>
+    <option value="frei0r=filter_name=rgb">RGB Split</option>
+    <option value="frei0r=filter_name=kaleidoscope">Kaleidoscope</option>
+    <option value="frei0r=filter_name=wave">Wave</option>
+    <option value="frei0r=filter_name=mosaic">Mosaic</option>
+    <option value="frei0r=filter_name=emboss">Emboss</option>
+    <option value="frei0r=filter_name=oilpaint">Oil Paint</option>
+    <option value="frei0r=filter_name=sketch">Sketch</option>
+    <option value="frei0r=filter_name=cartoon">Cartoon</option>
+  </select>
+  <br>
+  <button onclick="applyEffect()">Apply Effect</button>
+
+  <div id="output"></div>
+
+  <script>
+    function applyEffect() {
+      const effect = document.getElementById('effect').value;
+      const outputDiv = document.getElementById('output');
+
+      // Example: send effect to server (replace with your backend URL)
+      fetch('/apply-ffmpeg', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ effect: effect, input: 'input.mp4', output: 'output.mp4' })
+      })
+      .then(res => res.json())
+      .then(data => {
+        outputDiv.textContent = 'FFmpeg command executed:\n' + data.command + '\nResult: ' + data.status;
+      })
+      .catch(err => outputDiv.textContent = 'Error: ' + err);
+    }
+  </script>
+</body>
+</html>
